@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Os Alfas - Jogo de Seleção Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0c14, #121220);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        /* Tela de carregamento melhorada */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #070711, #0a0a18);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease-out;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        .logo-container {
+            position: relative;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #c89253, #f9d8a1, #c89253);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(200, 146, 83, 0.5);
+            position: relative;
+            letter-spacing: 2px;
+        }
+        
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #c89253, transparent);
+            border-radius: 50%;
+        }
+        
+        .loading-subtitle {
+            color: #a0a0b0;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        
+        .loading-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .loading-tip {
+            color: #7a7a8c;
+            font-style: italic;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            padding: 0 10px;
+        }
+        
+        .loading-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #8a6534, #c89253, #f9d8a1);
+            border-radius: 10px;
+            transition: width 0.7s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .loading-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: loadingShine 1.5s infinite;
+        }
+        
+        @keyframes loadingShine {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+        
+        .loading-percentage {
+            font-size: 0.9rem;
+            color: #c89253;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+        
+        .brand {
+            position: absolute;
+            bottom: 20px;
+            color: #5a5a6c;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+        
+        /* Container principal do jogo */
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(15, 15, 25, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(200, 146, 83, 0.1);
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 12px;
+            width: 100%;
+            position: relative;
+        }
+        
+        .header-decoration {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #c89253, transparent);
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #d6a866, #f9d8a1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(200, 146, 83, 0.3);
+            letter-spacing: 1.5px;
+        }
+        
+        header p {
+            color: #a0a0b0;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+        
+        .balance-container {
+            background: rgba(20, 20, 30, 0.8);
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            width: 160px;
+            border: 1px solid rgba(200, 146, 83, 0.15);
+            position: relative;
+        }
+        
+        .balance-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, transparent, rgba(200, 146, 83, 0.1), transparent);
+            border-radius: 11px;
+            z-index: -1;
+        }
+        
+        .balance-label {
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            color: #a9a9b9;
+            letter-spacing: 1px;
+        }
+        
+        .balance {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #f9d8a1;
+            text-shadow: 0 0 10px rgba(249, 216, 161, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .balance i {
+            font-size: 1.2rem;
+        }
+        
+        .prizes {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            width: 100%;
+            margin-bottom: 12px;
+            background: rgba(20, 20, 30, 0.6);
+            padding: 10px 6px;
+            border-radius: 10px;
+            border: 1px solid rgba(200, 146, 83, 0.1);
+            gap: 6px;
+        }
+        
+        .prize-item {
+            text-align: center;
+            padding: 0 5px;
+            flex: 1;
+            min-width: 22%;
+        }
+        
+        .prize-item div:first-child {
+            color: #a0a0b0;
+            font-size: 0.7rem;
+            margin-bottom: 3px;
+        }
+        
+        .prize-value {
+            font-size: 0.9rem;
+            color: #f9d8a1;
+            font-weight: bold;
+        }
+        
+        .bet-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+            width: 100%;
+        }
+        
+        .bet-label {
+            color: #a0a0b0;
+            font-size: 0.85rem;
+        }
+        
+        .bet-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+            max-width: 100%;
+        }
+        
+        .bet-option {
+            background: rgba(30, 30, 40, 0.7);
+            border: 1px solid rgba(200, 146, 83, 0.2);
+            color: #d6a866;
+            padding: 6px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            min-width: 60px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+        
+        .bet-option.selected {
+            background: linear-gradient(to right, #8a6534, #c89253);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(200, 146, 83, 0.4);
+            border: 1px solid rgba(249, 216, 161, 0.3);
+        }
+        
+        .bet-option:hover:not(.selected) {
+            background: rgba(200, 146, 83, 0.15);
+            border: 1px solid rgba(200, 146, 83, 0.4);
+        }
+        
+        .bet-option:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .selected-count {
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #f9d8a1;
+            background: rgba(20, 20, 30, 0.6);
+            padding: 5px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(200, 146, 83, 0.1);
+        }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 15px;
+            width: 100%;
+            max-width: 350px;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            background: rgba(25, 25, 35, 0.8);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(200, 146, 83, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .cell:hover:not(.selected) {
+            transform: translateY(-3px);
+            background: rgba(35, 35, 45, 0.8);
+        }
+        
+        .cell:hover::before {
+            opacity: 1;
+        }
+        
+        .cell.selected {
+            background: rgba(200, 146, 83, 0.2);
+            transform: scale(0.95);
+            box-shadow: 0 0 15px rgba(200, 146, 83, 0.4);
+            border: 1px solid rgba(200, 146, 83, 0.3);
+        }
+        
+        .cell.selected::before {
+            opacity: 1;
+        }
+        
+        .symbol {
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+        
+        .symbol.hidden {
+            font-size: 1.1rem;
+            color: #d6a866;
+        }
+        
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+            width: 100%;
+            max-width: 280px;
+        }
+        
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn-play {
+            background: linear-gradient(to right, #8a6534, #c89253);
+            color: white;
+            box-shadow: 0 4px 12px rgba(200, 146, 83, 0.3);
+        }
+        
+        .btn-play:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(200, 146, 83, 0.4);
+        }
+        
+        .btn-play:disabled {
+            background: rgba(60, 60, 70, 0.5);
+            color: rgba(255, 255, 255, 0.4);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-cashout {
+            background: linear-gradient(to right, #2d5c2d, #3a8c3a);
+            color: white;
+            box-shadow: 0 4px 12px rgba(58, 140, 58, 0.3);
+        }
+        
+        .btn-cashout:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(58, 140, 58, 0.4);
+        }
+        
+        .btn-cashout:disabled {
+            background: rgba(60, 60, 70, 0.5);
+            color: rgba(255, 255, 255, 0.4);
+            cursor: not-allowed;
+        }
+        
+        .message {
+            text-align: center;
+            margin-bottom: 12px;
+            min-height: 50px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(20, 20, 30, 0.6);
+            padding: 10px 15px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 350px;
+            border: 1px solid rgba(200, 146, 83, 0.1);
+        }
+        
+        .win {
+            color: #4cd964;
+            font-weight: bold;
+        }
+        
+        .lose {
+            color: #e94560;
+        }
+        
+        .ad-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .ad {
+            width: 100%;
+            height: 70px;
+            background: rgba(20, 20, 30, 0.6);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #7a7a8c;
+            text-align: center;
+            padding: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            border: 1px solid rgba(200, 146, 83, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ad::before {
+            content: 'Anúncio';
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            font-size: 0.55rem;
+            color: #c89253;
+            background: rgba(200, 146, 83, 0.1);
+            padding: 1px 5px;
+            border-radius: 6px;
+        }
+        
+        .ad:hover {
+            background: rgba(25, 25, 35, 0.7);
+            transform: translateY(-2px);
+        }
+        
+        .ad i {
+            font-size: 1rem;
+            margin-bottom: 3px;
+            color: #c89253;
+        }
+        
+        .ad small {
+            font-size: 0.7rem;
+        }
+        
+        footer {
+            margin-top: 12px;
+            text-align: center;
+            color: #5a5a6c;
+            font-size: 0.7rem;
+            width: 100%;
+            padding-top: 10px;
+            border-top: 1px solid rgba(200, 146, 83, 0.1);
+        }
+        
+        /* Responsividade melhorada */
+        @media (min-width: 400px) {
+            .game-container {
+                padding: 40px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            header p {
+                font-size: 0.9rem;
+            }
+            
+            .balance-container {
+                width: 160px;
+                padding: 12px 18px;
+            }
+            
+            .balance {
+                font-size: 1.6rem;
+            }
+            
+            .balance i {
+                font-size: 1.4rem;
+            }
+            
+            .prizes {
+                padding: 12px 8px;
+            }
+            
+            .prize-item div:first-child {
+                font-size: 0.75rem;
+            }
+            
+            .prize-value {
+                font-size: 1rem;
+            }
+            
+            .bet-option {
+                padding: 8px 12px;
+                min-width: 70px;
+                font-size: 0.85rem;
+            }
+            
+            .selected-count {
+                font-size: 1rem;
+                padding: 6px 15px;
+            }
+            
+            .game-grid {
+                gap: 8px;
+                max-width: 380px;
+            }
+            
+            .symbol {
+                font-size: 1.8rem;
+            }
+            
+            .symbol.hidden {
+                font-size: 1.3rem;
+            }
+            
+            .action-buttons {
+                flex-direction: row;
+                max-width: 100%;
+            }
+            
+            .btn {
+                width: auto;
+                min-width: 140px;
+                padding: 12px 20px;
+                font-size: 0.95rem;
+            }
+            
+            .message {
+                font-size: 0.9rem;
+                padding: 12px 18px;
+            }
+            
+            .ad {
+                height: 80px;
+                padding: 10px;
+            }
+            
+            .ad i {
+                font-size: 1.2rem;
+            }
+            
+            footer {
+                font-size: 0.75rem;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .game-container {
+                padding: 25px;
+            }
+            
+            .logo {
+                font-size: 4.5rem;
+            }
+            
+            h1 {
+                font-size: 2.8rem;
+            }
+            
+            header p {
+                font-size: 1.1rem;
+            }
+            
+            .balance-container {
+                width: 120px;
+                padding: 15px 25px;
+            }
+            
+            .balance {
+                font-size: 2rem;
+            }
+            
+            .balance i {
+                font-size: 1.8rem;
+            }
+            
+            .prizes {
+                padding: 15px 10px;
+            }
+            
+            .prize-item div:first-child {
+                font-size: 0.9rem;
+            }
+            
+            .prize-value {
+                font-size: 1.3rem;
+            }
+            
+            .bet-controls {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .bet-option {
+                padding: 10px 18px;
+                min-width: 90px;
+                font-size: 1rem;
+            }
+            
+            .selected-count {
+                font-size: 1.2rem;
+                padding: 8px 20px;
+            }
+            
+            .game-grid {
+                gap: 12px;
+                max-width: 550px;
+            }
+            
+            .symbol {
+                font-size: 2.5rem;
+            }
+            
+            .symbol.hidden {
+                font-size: 1.8rem;
+            }
+            
+            .action-buttons {
+                flex-direction: row;
+                gap: 20px;
+            }
+            
+            .btn {
+                padding: 15px 30px;
+                font-size: 1.1rem;
+                min-width: 180px;
+            }
+            
+            .message {
+                font-size: 1.2rem;
+                padding: 15px 25px;
+            }
+            
+            .ad-container {
+                flex-direction: row;
+            }
+            
+            .ad {
+                height: 90px;
+                padding: 12px;
+            }
+            
+            .ad i {
+                font-size: 1.5rem;
+            }
+            
+            footer {
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s;
+        }
+        
+        /* Modal de anúncio */
+        .ad-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            padding: 20px;
+        }
+        
+        .ad-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .ad-modal-content {
+            background: linear-gradient(135deg, #151525, #1c1c2c);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(200, 146, 83, 0.3);
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.5s ease;
+        }
+        
+        .ad-modal.active .ad-modal-content {
+            transform: scale(1);
+        }
+        
+        .ad-modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: none;
+            border: none;
+            color: #a0a0b0;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .ad-modal-close:hover {
+            color: #c89253;
+        }
+        
+        .ad-modal-title {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: #f9d8a1;
+        }
+        
+        .ad-modal-text {
+            color: #a0a0b0;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+        
+        .ad-modal-button {
+            background: linear-gradient(to right, #8a6534, #c89253);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .ad-modal-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(200, 146, 83, 0.4);
+        }
+        
+        @media (min-width: 480px) {
+            .ad-modal-content {
+                padding: 30px;
+            }
+            
+            .ad-modal-title {
+                font-size: 1.8rem;
+            }
+            
+            .ad-modal-text {
+                font-size: 1rem;
+            }
+            
+            .ad-modal-button {
+                padding: 12px 25px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen">
+        <div class="logo-container">
+            <div class="logo">OS ALFAS</div>
+            <div class="loading-subtitle">Jogo de Seleção Premium</div>
+        </div>
+        
+        <div class="loading-content">
+            <div class="loading-tip" id="loading-tip">Carregando recursos do jogo...</div>
+            
+            <div class="loading-bar-container">
+                <div class="loading-bar" id="progress"></div>
+            </div>
+            
+            <div class="loading-percentage" id="loading-percentage">0%</div>
+        </div>
+        
+        <div class="brand">ALFAS ENTERTAINMENT © 2023</div>
+    </div>
+    
+    <div class="game-container">
+        <header>
+            <div class="header-decoration"></div>
+            <h1>OS ALFAS</h1>
+            <p>Selecione 5 quadrados e revele os símbolos para ganhar!</p>
+        </header>
+        
+        <div class="balance-container">
+            <div class="balance-label">SEUS ALFAS</div>
+            <div class="balance"><i class="fas fa-coins"></i> <span id="balance">10.00</span></div>
+        </div>
+        
+        <div class="prizes">
+            <div class="prize-item">
+                <div>3 Símbolos</div>
+                <div class="prize-value">2x</div>
+            </div>
+            <div class="prize-item">
+                <div>4 Símbolos</div>
+                <div class="prize-value">5x</div>
+            </div>
+            <div class="prize-item">
+                <div>5 Símbolos</div>
+                <div class="prize-value">10x</div>
+            </div>
+            <div class="prize-item">
+                <div>Alfa (Curinga)</div>
+                <div class="prize-value">Substitui</div>
+            </div>
+        </div>
+        
+        <div class="bet-controls">
+            <div class="bet-label">Valor da aposta:</div>
+            <div class="bet-options">
+                <button class="bet-option" data-bet="0.40">0.40</button>
+                <button class="bet-option" data-bet="1.00">1.00</button>
+                <button class="bet-option" data-bet="2.00">2.00</button>
+                <button class="bet-option selected" data-bet="5.00">5.00</button>
+                <button class="bet-option" data-bet="10.00">10.00</button>
+                <button class="bet-option" data-bet="20.00">20.00</button>
+                <button class="bet-option" data-bet="50.00">50.00</button>
+                <button class="bet-option" data-bet="100.00">100.00</button>
+            </div>
+        </div>
+        
+        <div class="selected-count" id="selected-count">Selecionados: 0/5</div>
+        
+        <div class="game-grid" id="game-grid">
+            <!-- As células serão geradas via JavaScript -->
+        </div>
+        
+        <div class="message" id="message">Selecione 5 quadrados para revelar os símbolos!</div>
+        
+        <div class="action-buttons">
+            <button class="btn btn-play" id="play-btn"><i class="fas fa-play"></i> Revelar Símbolos</button>
+            <button class="btn btn-cashout" id="cashout-btn" disabled><i class="fas fa-redo"></i> Novo Jogo</button>
+        </div>
+        
+        <div class="ad-container">
+            <div class="ad">
+                <i class="fas fa-ad"></i>
+                <div>Seu anúncio aqui<br><small>Convide amigos e ganhe bônus</small></div>
+            </div>
+            <div class="ad">
+                <i class="fas fa-ad"></i>
+                <div>Seu anúncio aqui<br><small>Patrocinado por Alfas Entertainment</small></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Jogo apenas para diversão. Não envolve apostas reais.</p>
+        </footer>
+    </div>
+
+    <div class="ad-modal" id="ad-modal">
+        <div class="ad-modal-content">
+            <button class="ad-modal-close" id="ad-close"><i class="fas fa-times"></i></button>
+            <h2 class="ad-modal-title">Apoie nosso jogo!</h2>
+            <p class="ad-modal-text">Este jogo é totalmente gratuito e mantido por anúncios. Ao clicar no link abaixo, você estará ajudando a manter o jogo online.</p>
+            <button class="ad-modal-button" id="ad-button"><i class="fas fa-external-link-alt"></i> Visitar Anunciante</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dicas de carregamento
+            const loadingTips = [
+                "Dica: O símbolo Alfa (α) funciona como curinga!",
+                "Dica: Você precisa selecionar exatamente 5 quadrados para jogar.",
+                "Dica: Quanto mais símbolos iguais, maior seu prêmio!",
+                "Dica: Você pode alterar o valor da aposta a qualquer momento antes de jogar.",
+                "Dica: Jogue com responsabilidade, mesmo sendo um jogo de diversão."
+            ];
+            
+            // Simular tela de carregamento
+            const loadingScreen = document.querySelector('.loading-screen');
+            const progressBar = document.getElementById('progress');
+            const loadingPercentage = document.getElementById('loading-percentage');
+            const loadingTip = document.getElementById('loading-tip');
+            const gameContainer = document.querySelector('.game-container');
+            const adModal = document.getElementById('ad-modal');
+            
+            // Mostrar dica aleatória
+            loadingTip.textContent = loadingTips[Math.floor(Math.random() * loadingTips.length)];
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 6) + 3;
+                if (progress > 100) progress = 100;
+                
+                progressBar.style.width = `${progress}%`;
+                loadingPercentage.textContent = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loadingScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            loadingScreen.style.display = 'none';
+                            gameContainer.style.display = 'flex';
+                            setTimeout(() => {
+                                // Mostrar anúncio após 30 segundos
+                                setTimeout(showAd, 30000);
+                            }, 500);
+                        }, 500);
+                    }, 800);
+                }
+            }, 100);
+            
+            // Variáveis do jogo
+            let balance = 10.00;
+            let currentBet = 5.00;
+            let gameActive = false;
+            let selectedCells = [];
+            let symbols = [];
+            let symbolValues = {
+                '🌟': 1,
+                '🚀': 2,
+                '🔮': 3,
+                '🎯': 4,
+                '💎': 5,
+                '🦄': 6,
+                '🌠': 7,
+                '🎨': 8,
+                'α': 0 // Curinga (Alfa)
+            };
+            
+            // Elementos da DOM
+            const balanceElement = document.getElementById('balance');
+            const gameGrid = document.getElementById('game-grid');
+            const messageElement = document.getElementById('message');
+            const playButton = document.getElementById('play-btn');
+            const cashoutButton = document.getElementById('cashout-btn');
+            const selectedCountElement = document.getElementById('selected-count');
+            const betOptions = document.querySelectorAll('.bet-option');
+            const adCloseButton = document.getElementById('ad-close');
+            const adButton = document.getElementById('ad-button');
+            
+            // Inicializar o grid do jogo
+            function initializeGrid() {
+                gameGrid.innerHTML = '';
+                symbols = [];
+                selectedCells = [];
+                
+                // Gerar símbolos aleatórios
+                for (let i = 0; i < 25; i++) {
+                    // 10% de chance de ser um Alfa (curinga)
+                    const isAlfa = Math.random() < 0.1;
+                    const symbol = isAlfa ? 'α' : getRandomSymbol();
+                    symbols.push(symbol);
+                    
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    cell.dataset.index = i;
+                    cell.dataset.symbol = symbol;
+                    
+                    // Adicionar símbolo (inicialmente escondido)
+                    const symbolElement = document.createElement('div');
+                    symbolElement.classList.add('symbol', 'hidden');
+                    symbolElement.textContent = "?";
+                    cell.appendChild(symbolElement);
+                    
+                    cell.addEventListener('click', () => selectCell(i));
+                    gameGrid.appendChild(cell);
+                }
+                
+                updateSelectedCount();
+            }
+            
+            // Gerar símbolos aleatórios (exceto curinga)
+            function getRandomSymbol() {
+                const symbolKeys = Object.keys(symbolValues).filter(s => s !== 'α');
+                return symbolKeys[Math.floor(Math.random() * symbolKeys.length)];
+            }
+            
+            // Atualizar a interface
+            function updateUI() {
+                balanceElement.textContent = balance.toFixed(2);
+                
+                // Atualizar opções de aposta
+                betOptions.forEach(option => {
+                    const betValue = parseFloat(option.dataset.bet);
+                    option.classList.toggle('selected', betValue === currentBet);
+                    option.disabled = gameActive || betValue > balance;
+                });
+                
+                playButton.disabled = selectedCells.length !== 5 || gameActive || currentBet > balance;
+                cashoutButton.disabled = !gameActive;
+            }
+            
+            // Selecionar uma célula
+            function selectCell(index) {
+                if (gameActive) return;
+                
+                const cell = document.querySelector(`.cell[data-index="${index}"]`);
+                
+                // Se a célula já está selecionada, desselecionar
+                if (selectedCells.includes(index)) {
+                    selectedCells = selectedCells.filter(i => i !== index);
+                    cell.classList.remove('selected');
+                } 
+                // Se não está selecionada e temos menos de 5, selecionar
+                else if (selectedCells.length < 5) {
+                    selectedCells.push(index);
+                    cell.classList.add('selected');
+                }
+                
+                updateSelectedCount();
+                updateUI();
+            }
+            
+            // Atualizar contador de selecionados
+            function updateSelectedCount() {
+                selectedCountElement.textContent = `Selecionados: ${selectedCells.length}/5`;
+            }
+            
+            // Revelar os símbolos selecionados
+            function revealSymbols() {
+                if (selectedCells.length !== 5 || gameActive || currentBet > balance) return;
+                
+                balance -= currentBet;
+                balance = parseFloat(balance.toFixed(2));
+                gameActive = true;
+                
+                // Revelar os símbolos selecionados
+                selectedCells.forEach(index => {
+                    const cell = document.querySelector(`.cell[data-index="${index}"]`);
+                    const symbolElement = cell.querySelector('.symbol');
+                    symbolElement.textContent = symbols[index];
+                    symbolElement.classList.remove('hidden');
+                    symbolElement.style.fontSize = '2.5rem';
+                });
+                
+                // Revelar todos os símbolos após um breve delay
+                setTimeout(() => {
+                    // Calcular resultado
+                    calculateResult();
+                    updateUI();
+                }, 1000);
+            }
+            
+            // Calcular o resultado do jogo
+            function calculateResult() {
+                // Contar símbolos (considerando Alfas como curingas)
+                const symbolCount = {};
+                let alfaCount = 0;
+                
+                selectedCells.forEach(index => {
+                    const symbol = symbols[index];
+                    if (symbol === 'α') {
+                        alfaCount++;
+                    } else {
+                        symbolCount[symbol] = (symbolCount[symbol] || 0) + 1;
+                    }
+                });
+                
+                // Encontrar o símbolo mais frequente
+                let maxCount = 0;
+                let mostFrequentSymbol = null;
+                
+                for (const symbol in symbolCount) {
+                    if (symbolCount[symbol] > maxCount) {
+                        maxCount = symbolCount[symbol];
+                        mostFrequentSymbol = symbol;
+                    }
+                }
+                
+                // Adicionar curingas ao símbolo mais frequente
+                if (mostFrequentSymbol) {
+                    maxCount += alfaCount;
+                } else if (alfaCount > 0) {
+                    // Se só temos Alfas, contar como um símbolo único
+                    maxCount = alfaCount;
+                    mostFrequentSymbol = 'α';
+                }
+                
+                // Calcular prêmio
+                let winMultiplier = 0;
+                if (maxCount >= 3) {
+                    winMultiplier = maxCount === 3 ? 2 : maxCount === 4 ? 5 : 10;
+                }
+                
+                const winAmount = currentBet * winMultiplier;
+                
+                // Atualizar saldo и exibir mensagem
+                if (winAmount > 0) {
+                    balance += winAmount;
+                    balance = parseFloat(balance.toFixed(2));
+                    messageElement.innerHTML = `Você conseguiu ${maxCount} símbolos ${mostFrequentSymbol === 'α' ? 'Alfa' : mostFrequentSymbol}! <span class="win">Ganhou ${winAmount.toFixed(2)} Alfas!</span>`;
+                    
+                    // Efeito visual de vitória
+                    balanceElement.parentElement.classList.add('pulse');
+                    setTimeout(() => {
+                        balanceElement.parentElement.classList.remove('pulse');
+                    }, 500);
+                } else {
+                    messageElement.innerHTML = `Não foi dessa vez! <span class="lose">Tente novamente.</span>`;
+                }
+            }
+            
+            // Iniciar novo jogo
+            function newGame() {
+                gameActive = false;
+                selectedCells = [];
+                
+                initializeGrid();
+                messageElement.textContent = "Selecione 5 quadrados para revelar os símbolos!";
+                
+                updateUI();
+                
+                // Verificar se o jogador ainda tem saldo
+                if (balance < 0.40) {
+                    setTimeout(() => {
+                        alert("Você ficou sem Alfas! Recarregando o jogo...");
+                        resetGame();
+                    }, 1500);
+                }
+            }
+            
+            // Reiniciar o jogo completamente
+            function resetGame() {
+                balance = 10.00;
+                currentBet = 5.00;
+                gameActive = false;
+                selectedCells = [];
+                
+                initializeGrid();
+                updateUI();
+                
+                messageElement.textContent = "Selecione 5 quadrados para revelar os símbolos!";
+            }
+            
+            // Definir valor da aposta
+            function setBetValue(value) {
+                if (gameActive) return;
+                
+                currentBet = value;
+                updateUI();
+            }
+            
+            // Mostrar anúncio
+            function showAd() {
+                adModal.classList.add('active');
+            }
+            
+            // Fechar anúncio
+            function closeAd() {
+                adModal.classList.remove('active');
+                
+                // Agendar próximo anúncio
+                setTimeout(showAd, 60000); // A cada 1 minuto
+            }
+            
+            // Event listeners
+            playButton.addEventListener('click', revealSymbols);
+            cashoutButton.addEventListener('click', newGame);
+            
+            betOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    setBetValue(parseFloat(option.dataset.bet));
+                });
+            });
+            
+            adCloseButton.addEventListener('click', closeAd);
+            adButton.addEventListener('click', () => {
+                // Simular clique em anúncio - em um cenário real, isso redirecionaria para o anunciante
+                alert('Obrigado por apoiar nosso jogo! Em um cenário real, você seria redirecionado para o site do anunciante.');
+                closeAd();
+            });
+            
+            // Inicializar o jogo
+            initializeGrid();
+            updateUI();
+        });
+    </script>
+</body>
+</html>
